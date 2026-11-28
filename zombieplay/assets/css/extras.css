@@ -199,6 +199,40 @@
 .skin .btn--ghost { border-color: var(--paper-line); background: transparent; color: var(--paper-text); }
 .skin .btn--ghost:hover { border-color: var(--paper-text); color: var(--paper-text); }
 .skin__hint { margin: 14px 0 0; font-size: 14px; color: var(--paper-dim); }
+
+/* ארון הסקינים: כל הסקינים של הזומבי, לחיצה שמה אותו על המודל */
+.skin-closet { margin: 4px 0 20px; }
+.skin-closet__title { margin: 0 0 10px; font-size: 15px; font-weight: 800; color: var(--paper-text); }
+.skin-closet__title span { font-weight: 700; color: var(--paper-dim); }
+.skin-closet__grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(64px, 1fr)); gap: 8px; max-width: 520px; }
+.skin-closet__item {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  min-width: 0;
+  padding: 8px 4px 6px;
+  border: 2px solid var(--paper-line);
+  border-radius: 12px;
+  background: var(--paper-2);
+  color: var(--paper-dim);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.2;
+  cursor: pointer;
+  transition: transform .15s ease, border-color .15s ease;
+}
+.skin-closet__item:hover { transform: translateY(-2px); border-color: var(--paper-text); }
+.skin-closet__item[aria-pressed="true"] {
+  border-color: var(--accent-ink);
+  background: color-mix(in srgb, var(--accent) 24%, var(--paper-2));
+  color: var(--paper-text);
+}
+.skin-closet__item canvas { width: 32px; height: 64px; image-rendering: pixelated; }
+.skin-closet__item span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.skin-closet__now { margin: 10px 0 0; font-size: 14px; color: var(--paper-dim); }
+.skin-closet__now b { color: var(--paper-text); }
+@media (prefers-reduced-motion: reduce) { .skin-closet__item, .skin-closet__item:hover { transition: none; transform: none; } }
 .skin__stage {
   position: relative;
   display: grid;

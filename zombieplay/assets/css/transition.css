@@ -1,0 +1,70 @@
+/* =====================================================================
+   מעבר בין עמודים (assets/js/transition.js): פס ירוק ואחריו פס כהה עם
+   הלוגו נכנסים מימין ומכסים את המסך, ובעמוד החדש יוצאים שמאלה.
+   חזרה לדף הבית: הכיוון הפוך. מי שביקש פחות אנימציה במכשיר מקבל מעבר רגיל.
+   ===================================================================== */
+.pt {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  overflow: hidden;
+  pointer-events: none;
+}
+.pt.is-covering { pointer-events: auto; }
+
+.pt__slab {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -48px;              /* רחב מהמסך ב-48px מכל צד: שם נמצא הקרע */
+  right: -48px;
+  will-change: transform;
+}
+.pt__slab--green { background: var(--accent, #3dff1f); }
+.pt__slab--ink {
+  display: grid;
+  place-items: center;
+  background:
+    radial-gradient(40% 40% at 50% 45%, color-mix(in srgb, var(--accent, #3dff1f) 16%, transparent), transparent 70%),
+    var(--ink, #0d0f0d);
+}
+
+.pt__mark { display: grid; justify-items: center; gap: 18px; }
+.pt__ring { position: relative; display: grid; place-items: center; width: 104px; height: 104px; }
+.pt__ring::before {
+  content: "";
+  position: absolute;
+  inset: -10px;
+  border: 5px solid rgba(255, 255, 255, .08);
+  border-top-color: var(--accent, #3dff1f);
+  border-right-color: var(--accent, #3dff1f);
+  border-radius: 50%;
+  animation: pt-spin .8s linear infinite;
+}
+.pt__ring img {
+  width: 104px;
+  height: 104px;
+  border-radius: 50%;
+  object-fit: cover;
+  box-shadow: 0 0 40px color-mix(in srgb, var(--accent, #3dff1f) 40%, transparent);
+}
+.pt__word {
+  direction: ltr;
+  font-family: "Burbank Big Condensed", "Karantina", "Rubik", system-ui, sans-serif;
+  font-size: 30px;
+  line-height: 1;
+  letter-spacing: .04em;
+  color: #f2f5ef;
+}
+.pt__word b { font-weight: 400; color: var(--accent, #3dff1f); }
+.pt__to {
+  min-height: 1.3em;
+  font-family: "Rubik", system-ui, sans-serif;
+  font-size: 18px;
+  font-weight: 800;
+  color: #a0a99d;
+}
+@keyframes pt-spin { to { transform: rotate(360deg); } }
+
+/* בעמוד הבית יש מסך טעינה משלו: כשמגיעים במעבר, המעבר מחליף אותו */
+html.pt-arrive #loader { display: none !important; }
