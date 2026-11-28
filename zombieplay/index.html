@@ -26,6 +26,8 @@
   <link rel="stylesheet" href="assets/css/extras.css">
   <link rel="stylesheet" href="assets/css/dgrave.css">
   <link rel="stylesheet" href="assets/css/slgrave.css">
+  <link rel="stylesheet" href="assets/css/transition.css">
+  <script src="assets/js/transition.js"></script>
   <script>document.documentElement.classList.add('js')</script>
   <script src="config.js"></script>
   <script src="data/youtube.js"></script>
@@ -475,7 +477,11 @@
       <div class="skin__copy">
         <p class="eyebrow">08 / SKIN</p>
         <h2 class="display">הסקין<br><span class="accent-ink">של הזומבי.</span></h2>
-        <p class="lead">ככה ZombiePlay55 נראה בתוך מיינקראפט. גוררים כדי לסובב, ובוחרים מה הוא עושה.</p>
+        <p class="lead">ככה ZombiePlay55 נראה בתוך מיינקראפט. גוררים כדי לסובב, בוחרים סקין מהארון ומה הוא עושה.</p>
+        <div class="skin-closet" id="skinCloset" hidden>
+          <p class="skin-closet__title">ארון הסקינים <span id="skinClosetCount"></span></p>
+          <div class="skin-closet__grid" id="skinClosetGrid" role="group" aria-label="הסקינים של הזומבי"></div>
+        </div>
         <div class="skin__anims" id="skinAnims" role="group" aria-label="מה הזומבי עושה">
           <button type="button" data-anim="walk" aria-pressed="true">הולך</button>
           <button type="button" data-anim="run" aria-pressed="false">רץ</button>
