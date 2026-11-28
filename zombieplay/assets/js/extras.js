@@ -304,6 +304,73 @@
       });
     });
 
+    // ─── ארון הסקינים: כל הסקינים של הזומבי (config.js → skinHistory) ───
+    var skins = (CFG.skinHistory || []).filter(function (s) { return s && s.file; });
+    var chosen = null;                 // null = הסקין החי מהמשחק (mc-heads), אחרת קובץ מהארון
+    var dl = $('#skinDownload');
+    var skinUrl = function (s) { return 'assets/img/skins/' + s.file; };
+    var monthYear = function (iso, long) {
+      var d = new Date(iso + 'T12:00:00');
+      return isNaN(d) ? '' : d.toLocaleDateString('he-IL', { month: long ? 'long' : 'short', year: 'numeric' });
+    };
+
+    // תמונה קטנה מלפנים, מצוירת מקובץ הסקין עצמו: ראש, גוף, ידיים ורגליים, ועליהם השכבה החיצונית
+    function drawFront(img, cv) {
+      var ctx = cv.getContext('2d');
+      ctx.imageSmoothingEnabled = false;
+      var old = img.height === 32;    // סקין ישן (64x32): יד ורגל שמאל כמו ימין
+      var parts = [
+        [8, 8, 8, 8, 4, 0], [20, 20, 8, 12, 4, 8], [44, 20, 4, 12, 0, 8], [4, 20, 4, 12, 4, 20],
+        old ? [44, 20, 4, 12, 12, 8] : [36, 52, 4, 12, 12, 8],
+        old ? [4, 20, 4, 12, 8, 20] : [20, 52, 4, 12, 8, 20],
+        [40, 8, 8, 8, 4, 0],
+      ];
+      if (!old) parts.push([20, 36, 8, 12, 4, 8], [44, 36, 4, 12, 0, 8], [52, 52, 4, 12, 12, 8], [4, 36, 4, 12, 4, 20], [4, 52, 4, 12, 8, 20]);
+      parts.forEach(function (p) { ctx.drawImage(img, p[0], p[1], p[2], p[3], p[4], p[5], p[2], p[3]); });
+    }
+
+    var closet = $('#skinCloset');
+    var grid = $('#skinClosetGrid');
+    var nowLine = null;
+    function describe(s, i) {
+      if (nowLine) nowLine.innerHTML = '<b>' + esc(s.he) + '</b> · ' + (i === 0 ? 'הסקין של עכשיו' : 'מ' + esc(monthYear(s.date, true)));
+    }
+    if (closet && grid && skins.length) {
+      closet.hidden = false;
+      $('#skinClosetCount').textContent = '(' + skins.length + ')';
+      nowLine = document.createElement('p');
+      nowLine.className = 'skin-closet__now';
+      nowLine.setAttribute('aria-live', 'polite');
+      closet.appendChild(nowLine);
+      skins.forEach(function (s, i) {
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'skin-closet__item';
+        b.title = s.he;
+        b.setAttribute('aria-pressed', String(i === 0));
+        b.setAttribute('aria-label', s.he + ', ' + (i === 0 ? 'הסקין של עכשיו' : monthYear(s.date)));
+        var cv = document.createElement('canvas');
+        cv.width = 16;
+        cv.height = 32;
+        var cap = document.createElement('span');
+        cap.textContent = i === 0 ? 'עכשיו' : monthYear(s.date);
+        b.appendChild(cv);
+        b.appendChild(cap);
+        var img = new Image();
+        img.onload = function () { drawFront(img, cv); };
+        img.src = skinUrl(s);
+        b.addEventListener('click', function () {
+          chosen = s;
+          $$('#skinClosetGrid button').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
+          if (dl) { dl.href = skinUrl(s); dl.setAttribute('download', 'ZombiePlay55-' + s.file); }
+          describe(s, i);
+          if (viewer) viewer.loadSkin(skinUrl(s));
+        });
+        grid.appendChild(b);
+      });
+      describe(skins[0], 0);
+    }
+
     var copyBtn = $('#skinName');
     var hint = $('#skinHint');
     if (copyBtn) copyBtn.addEventListener('click', function () {
@@ -331,8 +398,9 @@
         viewer.autoRotateSpeed = 0.6;
         viewer.controls.enableZoom = false;
         applyAnim();
-        // הסקין העדכני לפי השם במיינקראפט, ואם לא נטען: העותק שבאתר
-        viewer.loadSkin('https://mc-heads.net/skin/' + name).catch(function () { return viewer.loadSkin('assets/img/skin.png'); });
+        // סקין שבחרו מהארון לפני שהמודל נטען, אחרת הסקין העדכני לפי השם במיינקראפט (ואם לא נטען: העותק שבאתר)
+        if (chosen) viewer.loadSkin(skinUrl(chosen));
+        else viewer.loadSkin('https://mc-heads.net/skin/' + name).catch(function () { return viewer.loadSkin('assets/img/skin.png'); });
         stage.classList.add('is-ready');
 
         addEventListener('resize', function () { var n = size(); viewer.setSize(n.w, n.h); });
