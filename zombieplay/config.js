@@ -148,20 +148,24 @@ window.SITE_CONFIG = {
     { file: "08_blushing_shy.png", name: "SHY", he: "מתבייש" },
   ],
 
+  // הפס הירוק שזז מתחת לכותרת הראשית (מאיץ ומחליף כיוון כשגוללים)
+  band: ["מיינקראפט הארדקור", "משחקי אימה", "משחקי צופים", "לייבים ביוטיוב וב-Kick", "ZOMBIEPLAY"],
+
   // ארון הסקינים (באזור הסקין): הסקינים של הזומבי מההיסטוריה ב-NameMC, מהחדש לישן.
   // file = הקובץ בתיקייה assets/img/skins. date = מתי הסקין נראה לראשונה. הראשון = הסקין של עכשיו.
+  // theme = העיצוב של אזור הסקין כשבוחרים אותו (הצבעים והרקע ב-assets/css/extras.css, "עיצוב לכל סקין")
   skinHistory: [
-    { file: "hoodie.png", he: "זומבי בקפוצ׳ון", date: "2026-11-16" },
-    { file: "general.png", he: "זומבי גנרייל רוסי", date: "2026-09-08" },
-    { file: "classic.png", he: "פוטל כנס זומבי", date: "2026-04-25" },
-    { file: "headband.png", he: "אש זומבי", date: "2026-04-16" },
-    { file: "suit.png", he: "חליפה זומבי", date: "2026-03-08" },
-    { file: "soldier.png", he: "פורטניט זומבי", date: "2025-10-12" },
-    { file: "overalls.png", he: "רוסי זומבי", date: "2025-10-12" },
-    { file: "pumpkin.png", he: "ליל כל קדושים זומבי", date: "2025-10-10" },
-    { file: "red.png", he: "דטפול זומבי", date: "2024-10-04" },
-    { file: "wonka.png", he: "וולי ונקה זומבי", date: "2024-08-17" },
-    { file: "stripes.png", he: "80S זומבי", date: "2024-08-02" },
-    { file: "wounded.png", he: "רובוט זומבי", date: "2024-06-22" },
+    { file: "hoodie.png", he: "זומבי בקפוצ׳ון", date: "2026-11-16", theme: "zombie" },
+    { file: "general.png", he: "זומבי גנרייל רוסי", date: "2026-09-08", theme: "general" },
+    { file: "classic.png", he: "פוטל כנס זומבי", date: "2026-04-25", theme: "classic" },
+    { file: "headband.png", he: "אש זומבי", date: "2026-04-16", theme: "ash" },
+    { file: "suit.png", he: "חליפה זומבי", date: "2026-03-08", theme: "suit" },
+    { file: "soldier.png", he: "פורטניט זומבי", date: "2025-10-12", theme: "fortnite" },
+    { file: "overalls.png", he: "רוסי זומבי", date: "2025-10-12", theme: "russia" },
+    { file: "pumpkin.png", he: "ליל כל קדושים זומבי", date: "2025-10-10", theme: "halloween" },
+    { file: "red.png", he: "דטפול זומבי", date: "2024-10-04", theme: "deadpool" },
+    { file: "wonka.png", he: "וולי ונקה זומבי", date: "2024-08-17", theme: "wonka" },
+    { file: "stripes.png", he: "80S זומבי", date: "2024-08-02", theme: "eighties" },
+    { file: "wounded.png", he: "רובוט זומבי", date: "2024-06-22", theme: "robot" },
   ],
 };
