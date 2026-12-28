@@ -1,0 +1,170 @@
+/* =====================================================================
+   שכבת התנועה (assets/js/motion.js): כניסה מתוזמנת לכותרת הראשית, רקע
+   קולנועי מהסרטונים, אלמנטים שנכנסים בגלילה, הטיה בעכבר עם ברק, תצוגה
+   מקדימה של סרטון, פס התקדמות, סימון האזור בתפריט ופס טקסט שזז.
+   הכול רק transform ו-opacity, וכבוי אצל מי שביקש במכשיר פחות אנימציה.
+   ===================================================================== */
+:root {
+  --ease-out: cubic-bezier(.16, 1, .3, 1);       /* נחיתה רכה וארוכה */
+  --ease-spring: cubic-bezier(.34, 1.56, .64, 1); /* קפיצה קטנה בסוף */
+}
+
+/* ─── פס התקדמות הגלילה (בתחתית התפריט) והתפריט אחרי גלילה ─── */
+.scroll-progress {
+  position: absolute;
+  inset-inline: 0;
+  bottom: -1px;
+  height: 2px;
+  pointer-events: none;
+}
+.scroll-progress i {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, var(--accent), color-mix(in srgb, var(--accent) 55%, #fff));
+  transform: scaleX(var(--p, 0));
+  transform-origin: 100% 50%;               /* מימין לשמאל, כמו הקריאה */
+}
+.nav { transition: background-color .35s ease, box-shadow .35s ease; }
+.nav.is-scrolled { background: rgba(13, 15, 13, .94); box-shadow: 0 10px 30px -18px rgba(0, 0, 0, .9); }
+
+/* ─── סימון האזור הפעיל בתפריט: גלולה שזזה בין הקישורים ─── */
+.nav__links.has-pill { position: relative; }
+.nav__links.has-pill a.is-active::after { display: none; }
+.nav__pill {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  z-index: -1;
+  height: 34px;
+  width: var(--w, 0);
+  border-radius: 999px;
+  background: var(--accent-soft);
+  box-shadow: inset 0 0 0 1px var(--accent-line);
+  transform: translate(var(--x, 0), -50%);
+  opacity: 0;
+  transition: transform .5s var(--ease-out), width .5s var(--ease-out), opacity .3s ease;
+  pointer-events: none;
+}
+.nav__pill.is-on { opacity: 1; }
+@media (max-width: 960px) { .nav__pill { display: none; } }
+
+/* ─── רקע קולנועי בכותרת: הסרטונים האחרונים, מתחלפים בזום איטי ─── */
+.hero__backdrop { position: absolute; inset: 0; overflow: hidden; }
+.hero__backdrop img {
+  position: absolute;
+  inset: -4%;
+  width: 108%;
+  height: 108%;
+  object-fit: cover;
+  opacity: 0;
+  filter: saturate(.8) blur(3px);
+  transition: opacity 1.6s ease;
+}
+.hero__backdrop img.is-on { opacity: .16; animation: hero-drift 9s linear both; }
+.hero__backdrop::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(180deg, rgba(13, 15, 13, .35) 0%, var(--ink) 96%),
+    linear-gradient(90deg, rgba(13, 15, 13, .9) 0%, rgba(13, 15, 13, .35) 45%, rgba(13, 15, 13, .85) 100%);
+}
+@keyframes hero-drift { from { transform: scale(1.02) translateX(0); } to { transform: scale(1.12) translateX(-2%); } }
+
+/* ─── כניסת הכותרת הראשית: מוכנה מראש ב-<head>, רצה כשמסך הטעינה נעלם ─── */
+html.motion-intro .hero [data-in] { animation-play-state: paused; }
+html.motion-intro.hero-go .hero [data-in] { animation-play-state: running; }
+html.motion-intro .hero [data-in] { animation-duration: .9s; animation-timing-function: var(--ease-out); animation-fill-mode: backwards; animation-delay: calc(var(--in, 0) * 1ms); }
+html.motion-intro .hero [data-in="up"] { animation-name: in-up; }
+html.motion-intro .hero [data-in="line"] { animation-name: in-line; }
+html.motion-intro .hero [data-in="letter"] { display: inline-block; animation-name: in-letter; animation-duration: 1s; }
+html.motion-intro .hero [data-in="screen"] { animation-name: in-screen; animation-duration: 1.2s; }
+html.motion-intro .hero [data-in="drop"] { animation-name: in-drop; animation-timing-function: var(--ease-spring); }
+html.motion-intro .hero [data-in="tape"] { animation-name: in-tape; animation-duration: .5s; }
+html.motion-intro .hero [data-in="swing"] { animation-name: in-swing; animation-duration: 1.1s; animation-timing-function: var(--ease-spring); }
+@keyframes in-up { from { opacity: 0; transform: translateY(26px); } }
+@keyframes in-line { from { opacity: 0; transform: translateY(70%); clip-path: inset(0 0 100% 0); } to { clip-path: inset(0 0 -20% 0); } }
+@keyframes in-letter { from { opacity: 0; transform: translateY(55%) rotate(6deg); filter: blur(10px); } }
+@keyframes in-screen { from { opacity: 0; transform: rotate(-9deg) translateY(60px) scale(.9); } }
+@keyframes in-drop { from { opacity: 0; transform: translateY(-70px) rotate(22deg); } }
+@keyframes in-tape { from { opacity: 0; transform: rotate(-5deg) scaleX(0); } }
+@keyframes in-swing { from { opacity: 0; transform: rotate(-30deg) translateY(-20px); } }
+
+/* ─── הטיה בעכבר של התמונה בכותרת ─── */
+.hero__media.is-tilt { transform: perspective(1100px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); will-change: transform; }
+
+/* ─── אלמנטים שנכנסים בגלילה ─── */
+.rv { opacity: 0; transform: translateY(34px) scale(.985); }
+.rv.is-in {
+  opacity: 1;
+  transform: none;
+  transition: opacity .8s ease, transform 1s var(--ease-out);
+  transition-delay: var(--rv, 0ms);
+}
+
+/* ─── הטיה וברק על כרטיסים ─── */
+.tilt { position: relative; transform-style: preserve-3d; }
+.tilt::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  border-radius: inherit;
+  background: radial-gradient(240px circle at var(--gx, 50%) var(--gy, 50%), rgba(255, 255, 255, .16), transparent 60%);
+  opacity: 0;
+  transition: opacity .35s ease;
+  pointer-events: none;
+}
+.paper .tilt::after { background: radial-gradient(240px circle at var(--gx, 50%) var(--gy, 50%), rgba(255, 255, 255, .55), transparent 60%); }
+.tilt.is-tilting::after { opacity: 1; }
+
+/* ─── תצוגה מקדימה של סרטון כשהעכבר עליו (כמו ביוטיוב) ─── */
+.clip__preview { position: absolute; inset: 0; z-index: 2; overflow: hidden; background: #000; animation: pv-in .3s ease both; }
+.clip__preview img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .35s ease; }
+.clip__preview img.is-on { opacity: 1; }
+.clip__preview i {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  height: 3px;
+  background: var(--live);
+  transform-origin: 100% 50%;
+  animation: pv-bar 2.7s linear infinite;
+}
+@keyframes pv-in { from { opacity: 0; } }
+@keyframes pv-bar { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+
+/* ─── פס טקסט שזז לפי מהירות הגלילה ─── */
+.band-wrap { position: relative; z-index: 3; overflow-x: clip; overflow-y: visible; }
+.band {
+  position: relative;
+  z-index: 3;
+  overflow: hidden;
+  margin-block: -8px;
+  padding-block: 14px 12px;
+  background: var(--accent);
+  color: var(--on-accent);
+  transform: rotate(-1.6deg) scale(1.03);
+  box-shadow: 0 18px 40px -22px rgba(0, 0, 0, .8);
+}
+.band__track { display: flex; width: max-content; will-change: transform; }
+.band__item {
+  display: inline-flex;
+  align-items: center;
+  gap: 26px;
+  padding-inline-end: 26px;
+  font-family: var(--fn);
+  font-size: clamp(30px, 4.2vw, 56px);
+  line-height: 1;
+  letter-spacing: .02em;
+  white-space: nowrap;
+}
+.band__item:nth-child(even) { color: transparent; -webkit-text-stroke: 1.6px var(--on-accent); }
+.band__item svg { width: .55em; height: .55em; flex: none; color: var(--on-accent); }
+
+@media (prefers-reduced-motion: reduce) {
+  .rv { opacity: 1; transform: none; }
+  .hero__backdrop img.is-on { animation: none; }
+  .clip__preview i { animation: none; }
+  .nav__pill { transition: none; }
+}
