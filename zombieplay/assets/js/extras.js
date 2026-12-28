@@ -332,8 +332,18 @@
     var closet = $('#skinCloset');
     var grid = $('#skinClosetGrid');
     var nowLine = null;
+    var section = $('#skin');
     function describe(s, i) {
       if (nowLine) nowLine.innerHTML = '<b>' + esc(s.he) + '</b> · ' + (i === 0 ? 'הסקין של עכשיו' : 'מ' + esc(monthYear(s.date, true)));
+    }
+    // העיצוב של כל סקין: צבעים ורקע לאזור (extras.css, "עיצוב לכל סקין")
+    function applyTheme(s, animate) {
+      if (!section) return;
+      section.dataset.skinTheme = /^[a-z]+$/.test(s.theme || '') ? s.theme : 'zombie';
+      if (!animate || reduceMotion) return;
+      stage.classList.remove('is-swap');
+      void stage.offsetWidth;          // מתחילים את האנימציה מחדש בכל החלפה
+      stage.classList.add('is-swap');
     }
     if (closet && grid && skins.length) {
       closet.hidden = false;
@@ -364,11 +374,13 @@
           $$('#skinClosetGrid button').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
           if (dl) { dl.href = skinUrl(s); dl.setAttribute('download', 'ZombiePlay55-' + s.file); }
           describe(s, i);
+          applyTheme(s, true);
           if (viewer) viewer.loadSkin(skinUrl(s));
         });
         grid.appendChild(b);
       });
       describe(skins[0], 0);
+      applyTheme(skins[0], false);
     }
 
     var copyBtn = $('#skinName');
