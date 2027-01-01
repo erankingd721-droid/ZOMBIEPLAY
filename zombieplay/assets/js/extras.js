@@ -280,6 +280,21 @@
     if (sched) setInterval(tick, 1000);
   }
 
+  // skinview3d נטען פעם אחת בלבד, גם לאזור הסקין וגם ל'עליי'
+  var svWaiting = null;
+  function loadSkinview(cb) {
+    if (window.skinview3d) return cb(window.skinview3d);
+    if (svWaiting) return svWaiting.push(cb);
+    svWaiting = [cb];
+    var s = document.createElement('script');
+    s.src = 'https://cdn.jsdelivr.net/npm/skinview3d@3.4.2/bundles/skinview3d.bundle.js';
+    s.onload = function () {
+      var sv = window.skinview3d;
+      if (sv) svWaiting.forEach(function (f) { f(sv); });
+    };
+    document.head.appendChild(s);
+  }
+
   // ─── הסקין בתלת-ממד ─────────────────────────────────────────────────
   function setupSkin() {
     var canvas = $('#skinCanvas');
@@ -397,11 +412,7 @@
 
     function start() {
       started = true;
-      var s = document.createElement('script');
-      s.src = 'https://cdn.jsdelivr.net/npm/skinview3d@3.4.2/bundles/skinview3d.bundle.js';
-      s.onload = function () {
-        var sv = window.skinview3d;
-        if (!sv) return;
+      loadSkinview(function (sv) {
         var d = size();
         viewer = new sv.SkinViewer({ canvas: canvas, width: d.w, height: d.h });
         viewer.zoom = 0.7;
@@ -416,8 +427,7 @@
         stage.classList.add('is-ready');
 
         addEventListener('resize', function () { var n = size(); viewer.setSize(n.w, n.h); });
-      };
-      document.head.appendChild(s);
+      });
     }
 
     new IntersectionObserver(function (entries) {
@@ -425,6 +435,110 @@
       if (on && !started) start();
       if (viewer) viewer.renderPaused = !on; // לא מצייר כשלא רואים אותו
     }, { rootMargin: '300px' }).observe(stage);
+  }
+
+  // ─── עליי: הסקין של ערן חי בתלת-ממד, חצי גוף, מנופף ומסתכל אחרי העכבר ───
+  // אותן צורות כמו בתמונה about-skin.png (קנבס 1000x1000), כדי שהמעבר מהתמונה לדמות החיה לא ייראה.
+  // הצורות שמלפנים מכסות את המותניים, והרגליים מוסתרות.
+  var ABOUT_BACK = 'M260 200 C350 110 720 100 800 180 C880 260 895 600 850 720 C805 840 330 850 250 775 C170 700 175 285 260 200 Z';
+  var ABOUT_LEFT = 'M175 830 C235 785 455 790 495 840 C535 890 520 935 455 955 C370 980 235 972 185 948 C135 924 120 870 175 830 Z';
+  var ABOUT_RIGHT = 'M510 820 C610 775 835 785 870 840 C905 895 890 935 820 958 C730 985 575 980 525 952 C475 924 440 855 510 820 Z';
+  var spark = function (x, y, r, fill) {
+    return '<path class="about3d__spark" fill="' + fill + '" d="M' + x + ' ' + (y - r) + ' Q' + x + ' ' + y + ' ' + (x + r) + ' ' + y +
+      ' Q' + x + ' ' + y + ' ' + x + ' ' + (y + r) + ' Q' + x + ' ' + y + ' ' + (x - r) + ' ' + y + ' Q' + x + ' ' + y + ' ' + x + ' ' + (y - r) + ' Z"/>';
+  };
+  var blob = function (d, fill) {
+    return '<path fill="#0d0f0d" transform="translate(12 16)" d="' + d + '"/>' +
+      '<path fill="' + fill + '" stroke="#f2f5ef" stroke-width="16" stroke-linejoin="round" paint-order="stroke" d="' + d + '"/>';
+  };
+
+  function setupAbout3d() {
+    var art = $('#about .about__art');
+    var img = $('#aboutImg');
+    if (!art || !img || reduceMotion || !('IntersectionObserver' in window)) return;
+    if (!/about-skin/.test(String((CFG.images || {}).about || ''))) return;
+    var gl = document.createElement('canvas');
+    if (!(gl.getContext('webgl2') || gl.getContext('webgl'))) return;
+
+    var layer = document.createElement('div');
+    layer.className = 'about3d';
+    layer.setAttribute('aria-hidden', 'true');
+    layer.innerHTML =
+      '<svg class="about3d__back" viewBox="0 0 1000 1000">' + blob(ABOUT_BACK, '#7cf03a') +
+        '<path d="M290 225 C370 160 680 150 760 205" fill="none" stroke="#c8ff9e" stroke-width="14" stroke-linecap="round" opacity=".75"/>' +
+        '<g class="about3d__lines" stroke="#0d0f0d" stroke-width="13" stroke-linecap="round">' +
+          '<line x1="905" y1="120" x2="932" y2="75"/><line x1="925" y1="185" x2="980" y2="162"/><line x1="925" y1="245" x2="978" y2="248"/></g>' +
+        spark(120, 320, 70, '#ff4f4f') + spark(215, 120, 35, '#0d0f0d') + spark(925, 545, 75, '#2f6b17') +
+      '</svg>' +
+      '<canvas class="about3d__cv"></canvas>' +
+      '<svg class="about3d__front" viewBox="0 0 1000 1000">' + blob(ABOUT_LEFT, '#ff4f4f') + blob(ABOUT_RIGHT, '#2f6b17') +
+        spark(70, 895, 35, '#7cf03a') + '</svg>';
+    art.insertBefore(layer, img.nextSibling);
+    var cv = $('.about3d__cv', layer);
+
+    // השכבה יושבת בדיוק על התמונה
+    function place() {
+      layer.style.top = img.offsetTop + 'px';
+      layer.style.left = img.offsetLeft + 'px';
+      layer.style.width = img.offsetWidth + 'px';
+      layer.style.height = img.offsetHeight + 'px';
+      return img.offsetWidth;
+    }
+
+    // לאן להסתכל: אחרי העכבר במחשב, ובטלפון מסתכל מסביב לבד
+    var fine = matchMedia('(hover: hover) and (pointer: fine)').matches;
+    var look = { x: 0, y: 0 };
+    if (fine) addEventListener('pointermove', function (e) {
+      var r = layer.getBoundingClientRect();
+      var cx = r.left + r.width * 0.45, cy = r.top + r.height * 0.32;   // בערך איפה שהראש
+      look.x = Math.max(-1, Math.min(1, (e.clientX - cx) / (innerWidth * 0.45)));
+      look.y = Math.max(-1, Math.min(1, (e.clientY - cy) / (innerHeight * 0.5)));
+    }, { passive: true });
+
+    var viewer = null;
+    var WAVE = Math.PI * 2 / 1.3;      // נפנוף אחד בערך כל 1.3 שניות
+    function pose(player, t) {
+      var s = player.skin;
+      if (!fine) { look.x = Math.sin(t * 0.55) * 0.6; look.y = Math.sin(t * 0.37) * 0.2; }
+      player.rotation.y = 0.3;                          // קצת מהצד, כמו ב-FlowRender
+      player.rotation.z = Math.sin(t * 1.1) * 0.025;    // מתנדנד קצת
+      player.position.y = Math.sin(t * WAVE) * 0.18;
+      s.leftArm.rotation.x = Math.PI + 0.15;            // היד שמנופפת (מימין במסך): בין אלכסון החוצה ליד מורמת
+      s.leftArm.rotation.z = 0.52 + Math.sin(t * WAVE) * 0.24;
+      s.rightArm.rotation.x = Math.sin(t * 1.3) * 0.08;
+      s.rightArm.rotation.z = -0.07 - Math.sin(t * 1.7) * 0.03;
+      s.head.rotation.y += (look.x * 0.75 - 0.25 - s.head.rotation.y) * 0.08;
+      s.head.rotation.x += (look.y * 0.4 - s.head.rotation.x) * 0.08;
+    }
+
+    function start() {
+      loadSkinview(function (sv) {
+        var w = place();
+        viewer = new sv.SkinViewer({ canvas: cv, width: w, height: w });
+        viewer.fov = 28;
+        viewer.controls.enabled = false;
+        viewer.controls.enableZoom = false;
+        // חצי גוף: מהמותניים (y=-4) ועד קצה היד המורמת, מצולם קצת מלמעלה ומשמאל
+        viewer.controls.target.set(-0.5, 7.4, 0);
+        viewer.camera.position.set(-3, 13, 55);
+        viewer.playerObject.skin.leftLeg.visible = false;
+        viewer.playerObject.skin.rightLeg.visible = false;
+        viewer.animation = sv.FunctionAnimation
+          ? new sv.FunctionAnimation(function (player, progress) { pose(player, progress); })
+          : new sv.WaveAnimation();
+        viewer.loadSkin('https://mc-heads.net/skin/ZombiePlay55')
+          .catch(function () { return viewer.loadSkin('assets/img/skin.png'); })
+          .then(function () { art.classList.add('is-3d'); });
+        addEventListener('resize', function () { var n = place(); viewer.setSize(n, n); });
+      });
+    }
+
+    var started = false;
+    new IntersectionObserver(function (entries) {
+      var on = entries[0].isIntersecting;
+      if (on && !started) { started = true; start(); }
+      if (viewer) viewer.renderPaused = !on;           // לא מצייר כשלא רואים אותו
+    }, { rootMargin: '300px' }).observe(art);
   }
 
   // ─── ביצת הפתעה: 5 לחיצות על הזומבי, או ↑↑↓↓←→←→BA ─────────────────
@@ -487,6 +601,7 @@
   renderTimeline();
   setupSign();
   setupSkin();
+  setupAbout3d();
   setupEgg();
   loadLiveNumbers();
   var grid = $('#linkGrid');
