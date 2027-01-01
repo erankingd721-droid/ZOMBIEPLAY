@@ -337,6 +337,8 @@
 .about__art.is-3d .about3d { opacity: 1; }
 .about__art.is-3d .about__char { opacity: 0; transition: opacity .6s ease; }
 .about__art:hover .about3d { transform: rotate(-3deg) scale(1.03); }
+/* התג העגול עובר לשמאל, כדי לא להסתיר את היד שמנופפת */
+#about .about__badge { inset-inline-start: auto; inset-inline-end: -2%; }
 
 .about3d__spark {
   transform-box: fill-box;
