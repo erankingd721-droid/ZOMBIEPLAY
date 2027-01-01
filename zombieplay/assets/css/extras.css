@@ -321,6 +321,9 @@
 .zp-toast.is-out { opacity: 0; transform: translate(-50%, 12px); }
 @keyframes zp-toast-in { from { opacity: 0; transform: translate(-50%, 12px); } }
 
+/* עליי: תמונת הסקין מביאה צורות רקע משלה, אז המשטח הירוק שמאחוריה יורד */
+#about .about__slab { display: none; }
+
 @media (prefers-reduced-motion: reduce) {
   .mc-sign, .mc-sign:hover { transition: none; }
   .timeline__item > a:hover { transform: none; }
