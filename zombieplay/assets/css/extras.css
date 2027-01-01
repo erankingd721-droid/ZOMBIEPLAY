@@ -324,6 +324,37 @@
 /* עליי: תמונת הסקין מביאה צורות רקע משלה, אז המשטח הירוק שמאחוריה יורד */
 #about .about__slab { display: none; }
 
+/* עליי: הדמות החיה בתלת-ממד (extras.js → setupAbout3d). התמונה נשארת מתחת עד שהדמות מוכנה */
+.about3d {
+  position: absolute;
+  z-index: 1;
+  pointer-events: none;            /* הלחיצות עוברות לתמונה (ביצת ההפתעה) */
+  opacity: 0;
+  transition: opacity .6s ease, transform .35s cubic-bezier(.2, .9, .3, 1.3);
+}
+.about3d svg, .about3d__cv { position: absolute; inset: 0; width: 100%; height: 100%; }
+.about3d__cv { filter: drop-shadow(0 18px 22px rgba(0, 0, 0, .22)); }
+.about__art.is-3d .about3d { opacity: 1; }
+.about__art.is-3d .about__char { opacity: 0; transition: opacity .6s ease; }
+.about__art:hover .about3d { transform: rotate(-3deg) scale(1.03); }
+
+.about3d__spark {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: about3d-twinkle 2.6s ease-in-out infinite;
+}
+.about3d__spark:nth-of-type(2n) { animation-delay: -1.1s; }
+.about3d__spark:nth-of-type(3n) { animation-delay: -1.9s; }
+@keyframes about3d-twinkle {
+  0%, 100% { transform: scale(1) rotate(0deg); }
+  50% { transform: scale(.72) rotate(12deg); }
+}
+.about3d__lines { animation: about3d-lines 1.3s ease-in-out infinite; }
+@keyframes about3d-lines {
+  0%, 100% { opacity: 1; }
+  50% { opacity: .35; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .mc-sign, .mc-sign:hover { transition: none; }
   .timeline__item > a:hover { transform: none; }
