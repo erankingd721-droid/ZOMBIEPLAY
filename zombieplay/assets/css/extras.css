@@ -340,6 +340,18 @@
 /* התג העגול עובר לשמאל, כדי לא להסתיר את היד שמנופפת */
 #about .about__badge { inset-inline-start: auto; inset-inline-end: -2%; }
 
+/* 'אני ערן.' מחליף צבעים לאט, כמו 'Now pose.' ב-FlowRender: ירוק, אדום, שחור (הצבעים של הצורות) */
+#about h2 .accent-ink {
+  text-shadow: .035em .045em 0 rgba(13, 15, 13, .16);
+  animation: about-name-colors 9s ease-in-out infinite;
+}
+@keyframes about-name-colors {
+  0%, 24% { color: var(--accent-ink); }
+  33%, 57% { color: #e8403f; }
+  66%, 90% { color: #0d0f0d; }
+  100% { color: var(--accent-ink); }
+}
+
 .about3d__spark {
   transform-box: fill-box;
   transform-origin: center;
@@ -362,4 +374,5 @@
   .timeline__item > a:hover { transform: none; }
   .timeline__item.is-now::before { animation: none; }
   .zp-toast { animation: none; }
+  #about h2 .accent-ink { animation: none; }
 }
